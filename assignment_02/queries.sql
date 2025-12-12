@@ -104,3 +104,25 @@ join students as s on s.course_id = c.course_id
 where s.email ="s1";
 
 
+#question 4
+
+SELECT
+  c.course_id,
+  c.course_name,
+  c.start_date,
+  c.end_date,
+  c.video_expire_days,
+  JSON_ARRAYAGG(
+    JSON_OBJECT(
+      'video_id', v.video_id,
+      'title', v.title,
+      'added_at', DATE_FORMAT(v.added_at, '%Y-%m-%d %H:%i:%s')
+    )
+  ) AS active_videos
+FROM students s
+JOIN courses c ON s.course_id = c.course_id
+LEFT JOIN videos v
+  ON v.course_id = c.course_id
+  AND DATE_ADD(v.added_at, INTERVAL c.video_expire_days DAY) >= NOW()
+WHERE s.email = email
+GROUP BY c.course_id, c.course_name, c.start_date, c.end_date, c.video_expire_days;
